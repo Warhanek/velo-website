@@ -1,0 +1,17 @@
+---
+interface Props {
+  items: { value: string; label: string; tone?: 'deep' | 'hot' }[];
+}
+const { items } = Astro.props;
+---
+
+<ul class="figs wide">
+  {
+    items.map((f) => (
+      <li class:list={['fig', f.tone]}>
+        <b>{f.value}</b>
+        <span>{f.label}</span>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rift 200 water map</title>
+<meta name="claude:search" content="A route map and elevation profile of the 200 km course of The Rift gravel race in Iceland, showing every river crossing rated by wading depth and every named river rated for drinking water, with the official feed stations. The Rift 200 has three deep fords (Fiská twice, Rauðfossakvísl on the way into the Landmannahellir loop) and a shin-deep double ford at the drop bag. Includes a table of fords with depths and sources, a drinking-water table, asphalt sections and a GPX of waypoints.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+__CSS__
+#map{max-width:1000px;margin-inline:auto}
+.fig.deep b{color:var(--deep)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band hero">
+ <div class="wrap">
+  <h1>Three wades that matter: Fiská twice, and Rauðfossakvísl at the drop-bag loop</h1>
+  <p class="lede">The Rift 200 course (official file <i>Rift200_20250619</i>, used in 2025 and 2026) meets a mapped waterway at 54 points. Of these, 36 are bridges or culverts, 13 are small stream fords and five are real wades. None of the wades is a glacial river, so their levels follow rain and snowmelt rather than rising through the afternoon. Most of the course is shared with the Abyss. Only km 58–89 is the Rift's own: F225 from Laufafell north to Landmannahellir.</p>
+  <p class="lede">Water is easy on this course. Five official feeds sit no more than 40 km apart, and between km 82 and 98 you cross the best natural water in the region, the spring-fed Rauðfossakvísl and Helliskvísl. After the drop bag there is no natural water for 82 km, across Hekla, so fill up there.</p>
+  <div class="figs">
+   <div class="fig deep"><b>3</b><span>deep fords, hub to knee: Fiská (km 15 and 178.9), Rauðfossakvísl (km 82.5)</span></div>
+   <div class="fig"><b>1</b><span>shin-deep double ford at the drop bag, km 97: Helliskvísl then Rauðfossakvísl</span></div>
+   <div class="fig"><b>40 km</b><span>longest gap between official feeds, km 58 to 98</span></div>
+   <div class="fig"><b>82 km</b><span>without natural water after the drop bag, km 97 to Fiská at 178.9; feeds at 136 and 166</span></div>
+  </div>
+  <div class="seg" role="group" aria-label="Map layer"><button id="bd" aria-pressed="true">Crossing depth</button><button id="bw" aria-pressed="false">Drinking water</button></div>
+  <div class="mapbox">
+   <div id="mapscroll"><svg id="map" role="img" aria-label="Map of the Rift 200 route with river crossings, water points and feed stations"></svg></div>
+   <div id="tip"></div>
+  </div>
+  <div class="key" id="kd">
+   <span><i class="l" style="background:var(--pave)"></i>Asphalt</span>
+   <span><i style="background:var(--deep)"></i>Deep: hub to knee, 35–60 cm</span>
+   <span><i style="background:var(--med)"></i>Shin-deep, 20–40 cm</span>
+   <span><i style="background:var(--small)"></i>Small or seasonal stream</span>
+   <span><i style="background:var(--dry);border-radius:2px"></i>Bridge or culvert</span>
+   <span><i style="background:var(--ink);border-radius:0;transform:rotate(45deg) scale(.8)"></i>Official feed station</span>
+  </div>
+  <div class="key" id="kw" hidden>
+   <span><i class="l" style="background:var(--pave)"></i>Asphalt</span>
+   <span><i class="l" style="background:var(--road)"></i>Gravel, track</span>
+   <span><i style="background:var(--good)"></i>Spring or snow-fed</span>
+   <span><i style="background:var(--ok)"></i>Clear-water river, filter</span>
+   <span><i style="background:var(--unk)"></i>Not verified</span>
+   <span><i style="background:var(--avoid)"></i>Glacial-tinted, avoid</span>
+   <span><i style="background:var(--ink);border-radius:0;transform:rotate(45deg) scale(.8)"></i>Official feed station</span>
+  </div>
+ </div>
+</section>
+
+<section class="band prof" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>Feeds carry you; the rivers are a back-up</h2>
+  <p>Kilometres along the route. Diamonds on top are the five official feeds, dots are named rivers, and ticks under the axis are crossings coloured by depth (tall red ticks are the deep fords). Orange bars are asphalt. Shaded bands have no confirmed clear water: the first band has only the glacier-tinted Eystri-Rangá and a dry-looking Hraunkvísl, and the second crosses Hekla.</p>
+  <svg id="prof" aria-label="Elevation profile with feed stations, water points and crossings"></svg>
+ </div>
+</section>
+
+<section class="band tbl" id="fords">
+ <div class="wrap">
+  <h2>Every crossing that matters, by depth</h2>
+  <p class="sub">Depths are what riders and the organiser have reported in July. All the wades are on runoff or spring-fed rivers, so they barely change through the day but rise after heavy rain. In strong current, wading stops being possible at around 40–50 cm, depending on your height.</p>
+  <table class="stack">
+   <thead><tr><th>Km</th><th>Crossing</th><th>Depth</th><th>What to expect</th><th>Structure</th></tr></thead>
+   <tbody id="frows"></tbody>
+  </table>
+ </div>
+</section>
+
+<section class="band tbl">
+ <div class="wrap">
+  <h2>Every named river on the route, rated for drinking</h2>
+  <table class="stack">
+   <thead><tr><th>Km</th><th>River</th><th>Verdict</th><th>Why</th><th>Crossing</th></tr></thead>
+   <tbody id="rows"></tbody>
+  </table>
+ </div>
+</section>
+
+<section class="band notes">
+ <div class="wrap cols">
+  <div>
+   <h2>Feeds and asphalt</h2>
+   <ul>
+    <li><b>Official feeds (2026):</b> km 30 (water and nutrition), km 58 (4 h cut-off), km 98 (drop bag, 7 h cut-off), km 136 (10.5 h cut-off) and km 166 (water and nutrition). The overall limit is 14 h from the 07:00 start. Feeds 1 and 5 are on the same road, 2 km apart.</li>
+    <li><b>Asphalt:</b> only Route 261 out of and back into Hvolsvöllur, km 0–8 and 185.9–193.9, about 16 km in total. Everything else is gravel, track, pumice or lava sand.</li>
+    <li><b>The loop:</b> at km 82.5 the course fords Rauðfossakvísl and runs 15 km round Landmannahellir, then fords Helliskvísl and Rauðfossakvísl again 50–90 m from the first ford and reaches the drop bag. A 2022 rider's tip: pack dry socks and shoes in the drop bag, because after it there is only one more crossing (Fiská, 15 km from the finish).</li>
+   </ul>
+  </div>
+  <div>
+   <h3>How this was built</h3>
+   <p>Crossings are where the track meets a waterway in OpenStreetMap, with the bridge, culvert or ford tag at that point. The Rift shares km 0–58 and 161–194 with the Abyss start and finish, and km 89–161 with the Abyss's Landmannahellir and Hekla stretch, so those crossings and river ratings come from the same research. The Rift-only section, km 58–89, was mapped separately. Depths come from the organiser's notes and from 2021, 2022 and 2026 race reports.</p>
+   <h3 style="margin-top:16px">Limits</h3>
+   <p>The 2021 reports describe an earlier version of the course; the loop and both Fiská crossings were the same, but which pass of the loop was knee-deep may depend on the line you take. Water at the huts and feeds was not checked. Track: <a href="https://ridewithgps.com/routes/56543922">Rift200_20250619 on Ride with GPS</a>.</p>
+  </div>
+ </div>
+</section>
+
+<script>
+const tip=document.getElementById('tip'), box=document.querySelector('.mapbox');
+const D = __DATA__;
+__SCRIPT__
+</script>
+</body>
+</html>

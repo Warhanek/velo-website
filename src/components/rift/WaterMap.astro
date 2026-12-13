@@ -1,0 +1,107 @@
+---
+/**
+ * Route map with two layers: crossing depth and drinking water.
+ * Drawn at build time; the client script only switches layers, scales the labels
+ * and shows the details of a marker on hover, focus or tap.
+ */
+import { ROUTES, type LegendItem, type RouteId } from '../../data/the-rift/routes';
+import { renderMap } from './render';
+import './rift.css';
+
+interface Props {
+  route: RouteId;
+}
+const cfg = ROUTES[Astro.props.route];
+const map = renderMap(cfg);
+
+const swatch = (item: LegendItem) => {
+  switch (item.shape) {
+    case 'line':
+      return `<i class="sw line" style="background:${item.color}"></i>`;
+    case 'square':
+      return `<i class="sw square" style="background:${item.color}"></i>`;
+    case 'diamond':
+      return `<i class="sw diamond" style="background:${item.color}"></i>`;
+    case 'outline':
+      return `<i class="sw outline" style="border-color:${item.color}"></i>`;
+    default:
+      return `<i class="sw" style="background:${item.color}"></i>`;
+  }
+};
+---
+
+<figure class="wm wide" data-water-map data-vbw={map.viewBoxWidth}>
+  <div class="wm-seg" role="group" aria-label="Map layer">
+    <button type="button" data-show="depth" aria-pressed="true">Crossing depth</button>
+    <button type="button" data-show="water" aria-pressed="false">Drinking water</button>
+  </div>
+  <div class="wm-box">
+    <div class="wm-scroll">
+      <svg class="wm-map" viewBox={map.viewBox} role="group" aria-label={cfg.mapAria}>
+        <g set:html={map.base} />
+        <g data-layer="depth" set:html={map.depth} />
+        <g data-layer="water" style="display:none" set:html={map.water} />
+      </svg>
+    </div>
+    <div class="wm-tip" aria-live="polite"></div>
+  </div>
+  <div class="wm-key" data-key="depth">
+    {cfg.legendDepth.map((item) => <span><Fragment set:html={swatch(item)} />{item.label}</span>)}
+  </div>
+  <div class="wm-key" data-key="water" hidden>
+    {cfg.legendWater.map((item) => <span><Fragment set:html={swatch(item)} />{item.label}</span>)}
+  </div>
+  <figcaption>Hover, tap or tab to a marker for details. On small screens the map scrolls sideways.</figcaption>
+</figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-water-map]')) {
+    const svg = root.querySelector<SVGSVGElement>('.wm-map')!;
+    const box = root.querySelector<HTMLElement>('.wm-box')!;
+    const tip = root.querySelector<HTMLElement>('.wm-tip')!;
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-show]');
+    const vbw = Number(root.dataset.vbw);
+
+    const hide = () => {
+      tip.style.opacity = '0';
+    };
+    const show = (g: SVGGElement) => {
+      tip.innerHTML = g.dataset.tip ?? '';
+      const r = g.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      let left = r.left - b.left + 14;
+      let top = r.top - b.top + 14;
+      tip.style.opacity = '1';
+      const tw = tip.offsetWidth;
+      const th = tip.offsetHeight;
+      if (left + tw > b.width - 8) left = Math.max(8, r.left - b.left - tw - 8);
+      if (top + th > b.height - 8) top = Math.max(8, r.top - b.top - th - 8);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+    };
+
+    const setLayer = (name: string) => {
+      root.querySelectorAll<SVGGElement>('[data-layer]').forEach((g) => {
+        g.style.display = g.dataset.layer === name ? '' : 'none';
+      });
+      root.querySelectorAll<HTMLElement>('[data-key]').forEach((k) => {
+        k.hidden = k.dataset.key !== name;
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === name)));
+      hide();
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => setLayer(b.dataset.show!)));
+
+    root.querySelectorAll<SVGGElement>('.pt').forEach((g) => {
+      g.addEventListener('mouseenter', () => show(g));
+      g.addEventListener('mouseleave', hide);
+      g.addEventListener('focus', () => show(g));
+      g.addEventListener('blur', hide);
+      g.addEventListener('click', () => show(g));
+    });
+
+    // Keep map labels at a readable size whatever the rendered width.
+    const fit = () => svg.style.setProperty('--fs', `${((13 * vbw) / Math.max(300, svg.clientWidth)).toFixed(1)}px`);
+    new ResizeObserver(fit).observe(svg);
+  }
+</script>

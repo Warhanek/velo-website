@@ -1,0 +1,275 @@
+/* The Rift: map, profile, legends and data tables */
+
+/* Layer switch */
+.wm-seg {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.wm-seg button {
+  font: 600 15px var(--font-body);
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.wm-seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.wm-seg button:focus-visible {
+  outline: 3px solid var(--good);
+  outline-offset: -3px;
+}
+
+/* Map */
+.wm {
+  margin: 28px 0;
+}
+.wm-box {
+  position: relative;
+  margin-top: 16px;
+  background: var(--panel);
+  border-radius: 6px;
+  padding: 8px;
+}
+.wm-scroll {
+  overflow-x: auto;
+}
+.wm-map {
+  display: block;
+  width: 100%;
+  min-width: 820px;
+  max-width: 1000px;
+  height: auto;
+  margin-inline: auto;
+}
+.wm-map text {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs, 13px);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.wm-map text.poi {
+  fill: var(--mute);
+  font-weight: 400;
+}
+.wm-map .pt {
+  cursor: pointer;
+}
+.wm-map .pt:focus {
+  outline: none;
+}
+.wm-map .pt:focus circle,
+.wm-map .pt:focus rect {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.wm-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 290px;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.wm-tip b {
+  display: block;
+  font-size: 15px;
+}
+.wm figcaption,
+.ep figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+/* Legends */
+.wm-key,
+.ep figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.wm-key {
+  margin-top: 12px;
+}
+.wm-key[hidden] {
+  display: none;
+}
+.sw {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  vertical-align: -1px;
+  margin-right: 6px;
+}
+.sw.line {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  vertical-align: 3px;
+}
+.sw.line.tick {
+  width: 3px;
+  height: 12px;
+  vertical-align: -1px;
+  background: var(--deep);
+}
+.sw.square {
+  border-radius: 2px;
+}
+.sw.diamond {
+  border-radius: 0;
+  transform: rotate(45deg) scale(0.8);
+}
+.sw.outline {
+  border-radius: 1px;
+  border: 2px solid;
+  background: var(--panel);
+}
+.sw.dryband {
+  width: 22px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--avoid) 30%, transparent);
+}
+
+/* Elevation profile */
+.ep {
+  margin: 20px 0 28px;
+  background: var(--panel);
+  border-radius: 6px;
+  padding: 12px 12px 10px;
+}
+.ep-svg {
+  display: block;
+  width: 100%;
+  height: 210px;
+}
+.ep-svg text {
+  font: 13px var(--font-body);
+  fill: var(--mute);
+}
+
+/* Tables */
+.tbl table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 15px;
+}
+.tbl th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--mute);
+  border-bottom: 2px solid var(--ink);
+  padding: 8px 10px 8px 0;
+}
+.tbl td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 10px 9px 0;
+  vertical-align: top;
+}
+.tbl td.km {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tbl td small {
+  color: var(--mute);
+}
+@media (max-width: 600px) {
+  .tbl table {
+    font-size: 14px;
+  }
+  .stack thead {
+    display: none;
+  }
+  .stack tr {
+    display: grid;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .stack td {
+    display: flow-root;
+    border: 0;
+    padding: 3px 0 3px 8em;
+  }
+  .stack td::before {
+    content: attr(data-l);
+    float: left;
+    width: 7.5em;
+    margin-left: -8em;
+    color: var(--mute);
+  }
+  .stack td:empty {
+    display: none;
+  }
+}
+
+/* Tags (depth classes and drinking verdicts) */
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+.tag.good {
+  background: var(--good);
+}
+.tag.ok {
+  background: var(--ok);
+  color: #06262b;
+}
+.tag.caut {
+  background: var(--caut);
+  color: #231a02;
+}
+.tag.unk {
+  background: var(--unk);
+}
+.tag.avoid {
+  background: var(--avoid);
+  color: #1d160a;
+}
+.tag.dry {
+  background: var(--dry);
+  color: #111;
+}
+.tag.small {
+  background: var(--small);
+  color: #0d2733;
+}
+.tag.shallow {
+  background: var(--shal);
+  color: #06283a;
+}
+.tag.medium {
+  background: var(--med);
+  color: #2a1800;
+}
+.tag.deep {
+  background: var(--deep);
+}
+.tag.braided {
+  background: var(--brd);
+}

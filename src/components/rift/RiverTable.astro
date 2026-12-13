@@ -1,0 +1,41 @@
+---
+import { ROUTES, type RouteId } from '../../data/the-rift/routes';
+import './rift.css';
+
+interface Props {
+  route: RouteId;
+}
+const cfg = ROUTES[Astro.props.route];
+const H = ['Km', 'River', 'Verdict', 'Why', 'Crossing'];
+---
+
+<div class="tbl wide">
+  <table class="stack">
+    <thead>
+      <tr>{H.map((h) => <th scope="col">{h}</th>)}</tr>
+    </thead>
+    <tbody>
+      {
+        cfg.data.water.map((w) => (
+          <tr>
+            <td class="km" data-l={H[0]}>{w.km}</td>
+            <td data-l={H[1]}><b>{w.name}</b></td>
+            <td data-l={H[2]}>
+              <span class={`tag ${w.v}`}>{cfg.verdictLabels[w.v]}</span>
+            </td>
+            <td data-l={H[3]}>
+              {w.note}
+              {w.src && (
+                <>
+                  <br />
+                  <small>Source: {w.src}</small>
+                </>
+              )}
+            </td>
+            <td data-l={H[4]}>{w.kind}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

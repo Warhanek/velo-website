@@ -1,0 +1,89 @@
+---
+/**
+ * Elevation profile with water points, crossing ticks, asphalt bars, feeds and the
+ * stretches without reliable water. Drawn on the client so labels stay readable at any width.
+ */
+import { ROUTES, type RouteId } from '../../data/the-rift/routes';
+import { profileData } from './render';
+import './rift.css';
+
+interface Props {
+  route: RouteId;
+}
+const cfg = ROUTES[Astro.props.route];
+const json = JSON.stringify(profileData(cfg)).replace(/</g, '\\u003c');
+---
+
+<figure class="ep wide" data-profile>
+  <svg class="ep-svg" role="img" aria-label={`Elevation profile of ${cfg.name} with water points, crossings and asphalt sections`}></svg>
+  <script type="application/json" is:inline set:html={json} />
+  <figcaption>
+    <span><i class="sw" style="background:var(--good)"></i>Named rivers, coloured by drinking verdict</span>
+    <span><i class="sw line tick"></i>Crossings under the axis, coloured by depth</span>
+    <span><i class="sw line" style="background:var(--pave)"></i>Asphalt</span>
+    <span><i class="sw diamond" style="background:var(--ink)"></i>Feed station</span>
+    <span><i class="sw dryband"></i>No reliable clear water</span>
+  </figcaption>
+</figure>
+
+<script>
+  type Profile = {
+    maxK: number;
+    elev: number[];
+    cross: [number, string][];
+    water: [number, string, string][];
+    axisEnd: number;
+    steps: [number, number];
+    dryBands: [number, number][];
+    dryLabel: [string, string];
+    asphalt: [number, number][];
+    feeds: { km: number; title: string }[];
+  };
+  const VC: Record<string, string> = { good: 'var(--good)', ok: 'var(--ok)', caut: 'var(--caut)', unk: 'var(--unk)', avoid: 'var(--avoid)' };
+  const DC: Record<string, string> = { dry: 'var(--dry)', small: 'var(--small)', shallow: 'var(--shal)', medium: 'var(--med)', deep: 'var(--deep)', braided: 'var(--brd)' };
+  const esc = (s: string | number) =>
+    String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-profile]')) {
+    const svg = root.querySelector<SVGSVGElement>('.ep-svg')!;
+    const D: Profile = JSON.parse(root.querySelector('script[type="application/json"]')!.textContent!);
+
+    const draw = () => {
+      const W = svg.clientWidth;
+      if (W < 120) return;
+      const H = 210, L = 40, R = 8, T = 24, B = 46, maxE = 1000;
+      const X = (k: number) => L + ((W - L - R) * k) / D.maxK;
+      const Y = (e: number) => T + (H - T - B) * (1 - e / maxE);
+      const narrow = W < 520;
+      let s = '';
+      for (const [a, b] of D.dryBands) {
+        s += `<rect x="${X(a)}" y="${T}" width="${X(b) - X(a)}" height="${H - T - B}" fill="var(--avoid)" opacity=".16"/>`;
+        s += `<text x="${(X(a) + X(b)) / 2}" y="${T + 14}" text-anchor="middle">${esc(narrow ? D.dryLabel[1] : D.dryLabel[0])}</text>`;
+      }
+      const pts = D.elev.map((e, k) => `${X(k).toFixed(1)},${Y(e).toFixed(1)}`).join(' ');
+      s += `<polygon points="${X(0)},${Y(0)} ${pts} ${X(D.elev.length - 1)},${Y(0)}" fill="var(--line)"/>`;
+      s += `<polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+      for (const m of [0, 500, 1000]) s += `<text x="${L - 6}" y="${Y(m) + 4}" text-anchor="end">${m}</text>`;
+      s += `<text x="${L - 6}" y="${T - 10}" text-anchor="end">m</text>`;
+      for (const [a, b] of D.asphalt) s += `<rect x="${X(a)}" y="${H - B + 3}" width="${Math.max(3, X(b) - X(a))}" height="6" fill="var(--pave)"/>`;
+      for (const [km, cls] of D.cross) {
+        const tall = cls === 'deep' ? 14 : cls === 'medium' || cls === 'braided' ? 10 : 7;
+        s += `<line x1="${X(km)}" x2="${X(km)}" y1="${H - B + 12}" y2="${H - B + 12 + tall}" stroke="${DC[cls]}" stroke-width="${cls === 'deep' ? 3 : 1.5}"/>`;
+      }
+      for (const f of D.feeds) {
+        const x = X(f.km);
+        s += `<rect x="${x - 5}" y="${T - 15}" width="10" height="10" fill="var(--ink)" transform="rotate(45 ${x} ${T - 10})"><title>${esc(f.title)}</title></rect>`;
+      }
+      for (const [km, v, name] of D.water) {
+        const e = D.elev[Math.round(km)] ?? 0;
+        s += `<circle cx="${X(km)}" cy="${Y(e)}" r="4.5" fill="${VC[v]}" stroke="var(--panel)" stroke-width="1.5"><title>${esc(name)}, km ${km}</title></circle>`;
+      }
+      const step = narrow ? D.steps[0] : D.steps[1];
+      for (let k = 0; k <= D.axisEnd; k += step) s += `<text x="${X(k)}" y="${H - 6}" text-anchor="middle">${k}</text>`;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.setAttribute('height', String(H));
+      svg.innerHTML = s;
+    };
+    new ResizeObserver(draw).observe(svg);
+  }
+</script>

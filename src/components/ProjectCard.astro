@@ -1,0 +1,104 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { PROJECT_STATUS } from '../config';
+import { projectUrl } from '../lib/site';
+import RouteSketch from './RouteSketch.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  articleCount?: number;
+  large?: boolean;
+}
+const { project, articleCount, large = false } = Astro.props;
+const { data } = project;
+---
+
+<article class:list={['pcard', { large }]}>
+  <div class="body">
+    <p class="kicker">
+      {data.kicker ?? 'Project'} · <span class="status">{PROJECT_STATUS[data.status]}</span>
+    </p>
+    <h3 class="title"><a href={projectUrl(project)}>{data.title}</a></h3>
+    <p class="desc">{data.description}</p>
+    {
+      data.figures.length > 0 && (
+        <ul class="figs">
+          {data.figures.slice(0, large ? 4 : 2).map((f) => (
+            <li class="fig">
+              <b>{f.value}</b>
+              <span>{f.label}</span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {articleCount !== undefined && <p class="meta count">{articleCount} {articleCount === 1 ? 'article' : 'articles'}</p>}
+  </div>
+  {data.sketch && <div class="art"><RouteSketch route={data.sketch} /></div>}
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    display: grid;
+    gap: 20px 40px;
+    background: var(--panel);
+    border-radius: 8px;
+    padding: clamp(18px, 3vw, 32px);
+  }
+  .pcard.large {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+  }
+  @media (max-width: 760px) {
+    .pcard.large {
+      grid-template-columns: 1fr;
+    }
+  }
+  .status {
+    color: var(--accent);
+  }
+  .title {
+    font-size: clamp(26px, 3.4vw, 40px);
+    font-weight: 800;
+  }
+  .pcard:not(.large) .title {
+    font-size: 26px;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .pcard:hover .title a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .desc {
+    margin: 12px 0 0;
+    max-width: 60ch;
+  }
+  .figs {
+    margin-top: 18px;
+  }
+  .fig b {
+    font-size: clamp(24px, 3vw, 34px);
+  }
+  .count {
+    margin: 16px 0 0;
+  }
+  .art {
+    color: var(--ink);
+    max-width: 460px;
+    justify-self: center;
+    width: 100%;
+  }
+  .pcard:not(.large) .art {
+    max-width: 260px;
+    justify-self: start;
+    order: -1;
+  }
+</style>

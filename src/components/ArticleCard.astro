@@ -1,0 +1,56 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { TOPICS } from '../config';
+import { articleUrl, formatDate } from '../lib/site';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { article, headingLevel: H = 'h3' } = Astro.props;
+const { data } = article;
+---
+
+<article class="card">
+  {data.kicker && <p class="kicker">{data.kicker}</p>}
+  <H class="title"><a href={articleUrl(article)}>{data.title}</a></H>
+  <p class="desc">{data.description}</p>
+  <p class="meta">
+    <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+    {data.topics.length > 0 && <span>{data.topics.map((t) => TOPICS[t].label).join(' · ')}</span>}
+    {data.draft && <span class="draft">Draft</span>}
+  </p>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    border-top: 3px solid var(--ink);
+    padding-top: 14px;
+  }
+  .title {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .card:hover .title a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+  .desc {
+    margin: 8px 0 10px;
+    font-size: 16px;
+  }
+  .draft {
+    color: var(--accent);
+    font-weight: 600;
+  }
+</style>

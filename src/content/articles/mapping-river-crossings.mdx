@@ -1,0 +1,76 @@
+---
+title: How the river crossings were mapped
+kicker: The Rift · method
+description: >-
+  From the official course file to a depth and a drinking rating for every river: the data, the queries and the
+  sources behind the Rift water maps.
+pubDate: 2026-12-13
+project: the-rift
+order: 3
+topics: [gravel, endurance]
+---
+
+import { url as link } from '../../lib/site';
+
+The water maps for <a href={link('articles/abyss-330-water-and-fords/')}>The Abyss</a> and <a href={link('articles/rift-200-water-and-fords/')}>The Rift 200</a> combine four kinds of data: the official course file, OpenStreetMap, Icelandic river surveys and reports from people who have been through the water. This is how they fit together, and where they fall short.
+
+## The course
+
+Ride with GPS serves a route as JSON at `ridewithgps.com/routes/<id>.json`. Each track point carries longitude (`x`), latitude (`y`), elevation (`e`), distance in metres (`d`) and a surface code (`S`): below 50 is paved, 1 is asphalt, and 56, 57, 59, 62 and 68 are unpaved. The file also holds the organiser's points of interest and course points, such as the "BIG CROSSING" markers.
+
+The official Abyss file (_Rift330_20260701_, route 56488148) was checked against ten other copies on Ride with GPS: no point differs by more than 60 m. A user route called "THE RIFT 2026" was discarded. For the Rift 200 the official file is _Rift200_20250619_ (route 56543922), identical to four other copies.
+
+The asphalt sections were confirmed three ways: the surface codes in the course file, OpenStreetMap, and a rider's report. An answer from the Icelandic parliament (Alþingi) on unpaved trunk roads lists 10.72 km of gravel on Route 208, which matches the course.
+
+For the maps the track was simplified (811 points for the Abyss, 944 for the Rift 200) and stored as an encoded polyline with kilometre steps of 0.1 km and one elevation value per kilometre.
+
+## The crossings
+
+Waterways, fords, bridges and culverts come from OpenStreetMap through the Overpass API: `waterway`, `natural=water`, `ford`, `bridge` and `tunnel=culvert`. A crossing is any point where a segment of the track intersects a waterway. Its structure is the ford, bridge or culvert tag within 60 m of that point; where none is mapped, the crossing is most likely a culvert.
+
+Large queries along the whole route often failed with 502 errors or timeouts. What worked: small circles around single points, bounding boxes for sections of the course, and retries across several Overpass servers with pauses in between. A query for the Rift-only section looks like this:
+
+```
+[out:json][timeout:60];
+(way["waterway"](63.90,-19.47,64.05,-19.21);
+ node["ford"](63.90,-19.47,64.05,-19.21);way["ford"](63.90,-19.47,64.05,-19.21);
+ way["bridge"](63.90,-19.47,64.05,-19.21);way["tunnel"="culvert"](63.90,-19.47,64.05,-19.21););
+out geom;
+```
+
+The Rift 200 reuses the Abyss crossings wherever the two courses share a road: each Abyss crossing was projected onto the Rift track (within 60 m, in both directions of the out-and-back road). Only the Rift's own section, km 56–99 on F225, was queried fresh.
+
+## Drinking water
+
+Icelandic hydrology types rivers by their source: _jökulá_ (glacial), _lindá_ (spring-fed), _dragá_ (runoff from rain and snow) and _bergvatn_ (clear water, the opposite of glacial). The fish and hydrology surveys of the Marine and Freshwater Research Institute name the type for many rivers and measure their conductivity in µS/cm, which hints at where the water comes from. Each named river got one of five verdicts:
+
+| Verdict                     | Meaning                                                         |
+| --------------------------- | --------------------------------------------------------------- |
+| Spring or snow-fed          | Cold springs or snow patches: the best water on the course      |
+| Clear-water river, filter   | Runoff or clear-water river; drinkable after filtering          |
+| Mixed, only if clear        | Partly glacial or geothermal; use it only when it runs clear    |
+| Not verified                | No source on its type; check the colour and filter              |
+| Glacial, silty or geothermal | Rock flour or minerals: avoid                                  |
+
+Satellite imagery (Esri World Imagery) helped only as support. Milky or grey water is a fair hint of glacial melt, but colour alone misleads: the glacial Bláfjallakvísl looks dark in its shaded gorge.
+
+Iceland's official water bodies are published by the Icelandic Met Office (for example Markarfljót 3 is IS103-821-R and Helliskvísl IS103-853-R), but that service has no type field. The official typing (glacial means at least 8% glacier in the catchment) sits in the European Environment Agency's WISE database, which was down during the research. It is still to be cross-checked.
+
+## Depths
+
+Depths come from the organiser (Komoot tours, a YouTube video of the Rauðfossakvísl crossing, points of interest in the course file), race reports from 2021, 2022 and 2026, and hiking and 4x4 guides. Each crossing was put in one of six classes:
+
+| Class    | Depth                                                     |
+| -------- | --------------------------------------------------------- |
+| Dry      | Bridge, footbridge or culvert                             |
+| Small    | Small stream ford with no depth data                      |
+| Shallow  | Under about 30 cm                                         |
+| Medium   | Shin to knee, about 20–40 cm                              |
+| Deep     | Knee or more, 40–90 cm (on the Rift 200: 35–60 cm)        |
+| Braided  | A long wade over many channels, with a risk of quicksand  |
+
+These are typical July figures. Glacial rivers rise through the afternoon and after rain; spring-fed and runoff rivers stay steadier through the day but rise after heavy rain.
+
+## Reproducing it
+
+The scripts and data behind the maps sit in the `research/the-rift` folder of this site's source code, together with the original analysis notes. The map data for the site is built there and copied to `src/data/the-rift`.

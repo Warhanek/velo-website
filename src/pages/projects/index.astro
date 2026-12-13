@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getArticles, getProjects } from '../../lib/site';
+
+const projects = await getProjects();
+const articles = await getArticles();
+const countFor = (id: string) => articles.filter((a) => a.data.project?.id === id).length;
+---
+
+<Base title="Projects" description="Projects: races and goals, each with its own series of articles.">
+  <section class="band">
+    <div class="wrap">
+      <h1 class="page-title">Projects</h1>
+      <p class="lede">Each project follows one goal, usually a race, from the first look at the course to the finish line.</p>
+      <div class="list">
+        {projects.map((p, i) => <ProjectCard project={p} articleCount={countFor(p.id)} large={i === 0} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-title {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+  }
+  .list {
+    display: grid;
+    gap: 28px;
+    margin-top: 36px;
+  }
+</style>

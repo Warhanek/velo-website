@@ -1,0 +1,54 @@
+---
+/** A route outline from the pre-projected map data: gravel in ink, asphalt in the accent colour. */
+import { ROUTES, type RouteId } from '../data/the-rift/routes';
+
+interface Props {
+  route: RouteId;
+  class?: string;
+}
+const { route, class: className } = Astro.props;
+const { data } = ROUTES[route];
+const pad = 12;
+
+// Split the route into runs of paved and unpaved points; each run starts at the previous run's last point.
+const runs: { pts: string[]; paved: boolean }[] = [];
+for (const [x, y, , s] of data.route) {
+  const paved = s === 'p';
+  const run = runs[runs.length - 1];
+  if (!run || run.paved !== paved) {
+    const last = run?.pts[run.pts.length - 1];
+    runs.push({ pts: last ? [last] : [], paved });
+  }
+  runs[runs.length - 1]!.pts.push(`${x},${y}`);
+}
+const lines = runs.map((r) => ({ pts: r.pts.join(' '), paved: r.paved }));
+---
+
+<svg
+  class:list={['sketch', className]}
+  viewBox={`${-pad} ${-pad} ${data.W + 2 * pad} ${data.H + 2 * pad}`}
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    lines.map((l) => (
+      <polyline
+        points={l.pts}
+        fill="none"
+        stroke={l.paved ? 'var(--accent)' : 'currentColor'}
+        stroke-width={l.paved ? 4 : 2.5}
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        vector-effect="non-scaling-stroke"
+      />
+    ))
+  }
+</svg>
+
+<style>
+  .sketch {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

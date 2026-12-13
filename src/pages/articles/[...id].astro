@@ -1,0 +1,128 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { TOPICS } from '../../config';
+import { articleUrl, formatDate, getArticles, getProjectArticles, projectUrl, topicUrl } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map((article) => ({ params: { id: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props;
+const { data } = article;
+const { Content } = await render(article);
+const project = data.project ? await getEntry(data.project) : undefined;
+const siblings = project ? await getProjectArticles(project.id) : [];
+---
+
+<Base title={data.title} description={data.description} type="article">
+  <article>
+    <header class="band head">
+      <div class="wrap">
+        <p class="kicker">
+          {project && <a href={projectUrl(project)}>{project.data.title}</a>}
+          {project && data.kicker && ' · '}
+          {data.kicker}
+        </p>
+        <h1>{data.title}</h1>
+        <p class="lede">{data.description}</p>
+        <div class="meta">
+          <span>
+            Published <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+          </span>
+          {
+            data.updatedDate && (
+              <span>
+                Updated <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time>
+              </span>
+            )
+          }
+          {
+            data.topics.length > 0 && (
+              <ul class="chips">
+                {data.topics.map((t) => (
+                  <li>
+                    <a class="chip" href={topicUrl(t)}>
+                      {TOPICS[t].label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="band body">
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    {
+      project && siblings.length > 1 && (
+        <aside class="band panel" aria-labelledby="series">
+          <div class="wrap">
+            <p class="kicker">Project</p>
+            <h2 class="section-title" id="series">
+              More from <a href={projectUrl(project)}>{project.data.title}</a>
+            </h2>
+            <ol class="series">
+              {siblings.map((s) => (
+                <li>
+                  {s.id === article.id ? (
+                    <span aria-current="page">{s.data.title}</span>
+                  ) : (
+                    <a href={articleUrl(s)}>{s.data.title}</a>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </aside>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .head {
+    padding-bottom: 0;
+  }
+  .head h1 {
+    font-size: clamp(32px, 5vw, 54px);
+    font-weight: 800;
+    max-width: 22ch;
+    letter-spacing: -0.01em;
+  }
+  .kicker a {
+    color: inherit;
+  }
+  .meta {
+    margin-top: 18px;
+  }
+  .meta .chips {
+    gap: 6px;
+  }
+  .meta .chip {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+  .body {
+    padding-top: clamp(20px, 3vw, 36px);
+  }
+  .series {
+    margin: 0;
+    padding-left: 22px;
+    max-width: var(--measure);
+  }
+  .series li + li {
+    margin-top: 8px;
+  }
+  .series [aria-current] {
+    font-weight: 600;
+    color: var(--mute);
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getArticles } from '../../lib/site';
+
+const articles = await getArticles();
+---
+
+<Base title="Articles" description="All articles: race and course analysis, training methods, equipment and logistics.">
+  <section class="band">
+    <div class="wrap">
+      <h1 class="page-title">Articles</h1>
+      <p class="lede">Course analysis, race preparation, training methods and the research behind them.</p>
+      <div class="grid">
+        {articles.map((a) => <ArticleCard article={a} headingLevel="h2" />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-title {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 28px 32px;
+    margin-top: 36px;
+  }
+</style>

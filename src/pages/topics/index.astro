@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { TOPICS, TOPIC_KEYS } from '../../config';
+import { getArticles, getProjects, topicUrl } from '../../lib/site';
+
+const entries = [...(await getProjects()), ...(await getArticles())];
+const count = (t: string) => entries.filter((e) => (e.data.topics as readonly string[]).includes(t)).length;
+---
+
+<Base title="Topics" description="Browse projects and articles by topic.">
+  <section class="band">
+    <div class="wrap">
+      <h1 class="page-title">Topics</h1>
+      <ul class="topics">
+        {
+          TOPIC_KEYS.map((t) => (
+            <li>
+              <a href={topicUrl(t)}>
+                <b>{TOPICS[t].label}</b>
+                <span>{TOPICS[t].description}</span>
+                <small>{count(t) === 0 ? 'Nothing yet' : `${count(t)} ${count(t) === 1 ? 'entry' : 'entries'}`}</small>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-title {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+  }
+  .topics {
+    list-style: none;
+    padding: 0;
+    margin: 36px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 16px;
+  }
+  .topics a {
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    padding: 18px 20px;
+    background: var(--panel);
+    border-radius: 8px;
+    border-top: 3px solid var(--ink);
+    text-decoration: none;
+  }
+  .topics a:hover {
+    border-top-color: var(--accent);
+  }
+  b {
+    font: 800 22px/1.1 var(--font-head);
+  }
+  span {
+    font-size: 15px;
+  }
+  small {
+    color: var(--mute);
+  }
+</style>

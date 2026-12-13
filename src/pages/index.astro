@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { SITE, TOPICS, TOPIC_KEYS } from '../config';
+import { getArticles, getProjects, topicUrl, url } from '../lib/site';
+
+const projects = await getProjects();
+const articles = await getArticles();
+const [featured, ...otherProjects] = projects;
+const countFor = (id: string) => articles.filter((a) => a.data.project?.id === id).length;
+const usedTopics = TOPIC_KEYS.filter((t) =>
+  [...projects, ...articles].some((e) => (e.data.topics as readonly string[]).includes(t)),
+);
+---
+
+<Base>
+  <section class="band hero">
+    <div class="wrap">
+      <p class="kicker">{SITE.tagline}</p>
+      <h1>Long days in the saddle, researched before they happen.</h1>
+      <p class="lede">
+        Projects and articles on endurance sport: race courses taken apart kilometre by kilometre, training methods,
+        and what it takes to finish gravel races, road events and triathlons.
+      </p>
+    </div>
+  </section>
+
+  {
+    featured && (
+      <section class="band" aria-labelledby="current">
+        <div class="wrap">
+          <h2 class="section-title" id="current">Current project</h2>
+          <ProjectCard project={featured} articleCount={countFor(featured.id)} large />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="band panel" aria-labelledby="latest">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="section-title" id="latest">Latest articles</h2>
+        <a href={url('articles/')}>All articles</a>
+      </div>
+      <div class="grid">
+        {articles.slice(0, 6).map((a) => <ArticleCard article={a} />)}
+      </div>
+    </div>
+  </section>
+
+  {
+    otherProjects.length > 0 && (
+      <section class="band" aria-labelledby="more">
+        <div class="wrap">
+          <h2 class="section-title" id="more">More projects</h2>
+          <div class="grid">
+            {otherProjects.map((p) => (
+              <ProjectCard project={p} articleCount={countFor(p.id)} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="band" aria-labelledby="topics">
+    <div class="wrap">
+      <h2 class="section-title" id="topics">Topics</h2>
+      <ul class="chips">
+        {
+          TOPIC_KEYS.map((t) => (
+            <li>
+              <a class="chip" href={topicUrl(t)} data-empty={!usedTopics.includes(t) || undefined}>
+                {TOPICS[t].label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero h1 {
+    font-size: clamp(36px, 6vw, 68px);
+    font-weight: 800;
+    max-width: 18ch;
+    letter-spacing: -0.015em;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .head a {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 28px 32px;
+  }
+  .chip[data-empty] {
+    opacity: 0.55;
+  }
+</style>

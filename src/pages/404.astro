@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+---
+
+<Base title="Page not found">
+  <section class="band">
+    <div class="wrap">
+      <p class="kicker">404</p>
+      <h1 class="page-title">Off route.</h1>
+      <p class="lede">This page does not exist, or it has moved.</p>
+      <p><a class="btn" href={url()}>Back to the start</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-title {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+  }
+  .lede + p {
+    margin-top: 28px;
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+import { ROUTES, type RouteId } from '../../data/the-rift/routes';
+import { fordRows } from './render';
+import './rift.css';
+
+interface Props {
+  route: RouteId;
+}
+const cfg = ROUTES[Astro.props.route];
+const { rows, small } = fordRows(cfg);
+const H = ['Km', 'Crossing', 'Depth', 'What to expect', 'Structure'];
+---
+
+<div class="tbl wide">
+  <table class="stack">
+    <thead>
+      <tr>{H.map((h) => <th scope="col">{h}</th>)}</tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((r) => (
+          <tr>
+            <td class="km" data-l={H[0]}>
+              {r.km}
+              {r.km1 !== r.km && `–${r.km1}`}
+            </td>
+            <td data-l={H[1]}>
+              <b>{r.name}</b>
+              {r.n > 1 && r.sameName && <small> ×{r.n}</small>}
+            </td>
+            <td data-l={H[2]}>
+              <span class={`tag ${r.cls}`}>{r.dt || cfg.depthShort[r.cls]}</span>
+            </td>
+            <td data-l={H[3]}>
+              {r.note}
+              {r.src && (
+                <>
+                  <br />
+                  <small>Source: {r.src}</small>
+                </>
+              )}
+            </td>
+            <td data-l={H[4]}>{r.kind}</td>
+          </tr>
+        ))
+      }
+      <tr>
+        <td class="km" data-l={H[0]}>—</td>
+        <td data-l={H[1]}><b>{cfg.smallRow.name}</b> <small>×{small}</small></td>
+        <td data-l={H[2]}><span class="tag small">{cfg.depthShort.small}</span></td>
+        <td data-l={H[3]}>{cfg.smallRow.text}</td>
+        <td data-l={H[4]}>Ford</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

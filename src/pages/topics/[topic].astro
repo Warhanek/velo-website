@@ -1,0 +1,83 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { TOPICS, TOPIC_KEYS, type TopicKey } from '../../config';
+import { getArticles, getProjects, url } from '../../lib/site';
+
+export function getStaticPaths() {
+  return TOPIC_KEYS.map((topic) => ({ params: { topic } }));
+}
+
+const topic = Astro.params.topic as TopicKey;
+const info = TOPICS[topic];
+const allArticles = await getArticles();
+const has = (e: { data: { topics: readonly string[] } }) => e.data.topics.includes(topic);
+const projects = (await getProjects()).filter(has);
+const articles = allArticles.filter(has);
+const countFor = (id: string) => allArticles.filter((a) => a.data.project?.id === id).length;
+---
+
+<Base title={info.label} description={info.description}>
+  <section class="band">
+    <div class="wrap">
+      <p class="kicker"><a href={url('topics/')}>Topics</a></p>
+      <h1 class="page-title">{info.label}</h1>
+      <p class="lede">{info.description}</p>
+
+      {
+        projects.length > 0 && (
+          <>
+            <h2 class="section-title sub">Projects</h2>
+            <div class="list">
+              {projects.map((p) => (
+                <ProjectCard project={p} articleCount={countFor(p.id)} />
+              ))}
+            </div>
+          </>
+        )
+      }
+
+      {
+        articles.length > 0 && (
+          <>
+            <h2 class="section-title sub">Articles</h2>
+            <div class="grid">
+              {articles.map((a) => (
+                <ArticleCard article={a} />
+              ))}
+            </div>
+          </>
+        )
+      }
+
+      {projects.length === 0 && articles.length === 0 && <p class="empty">Nothing here yet.</p>}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-title {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+  }
+  .kicker a {
+    color: inherit;
+  }
+  .sub {
+    margin-top: 44px;
+  }
+  .list {
+    display: grid;
+    gap: 24px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 28px 32px;
+  }
+  .empty {
+    margin-top: 32px;
+    color: var(--mute);
+  }
+</style>

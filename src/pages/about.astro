@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+import { url } from '../lib/site';
+---
+
+<Base title="About" description={`About ${SITE.name}.`}>
+  <section class="band">
+    <div class="prose">
+      <h1 class="page-title">About</h1>
+      <p class="lede">
+        {SITE.name} collects projects and articles on endurance sport: gravel and road cycling, triathlon, races and
+        training.
+      </p>
+      <h2>How it works</h2>
+      <p>
+        A <a href={url('projects/')}>project</a> follows one goal, usually a race, and gathers everything that goes into
+        it: the course, the logistics, the equipment and the training. <a href={url('articles/')}>Articles</a> are the
+        pieces of that work, and some stand on their own, such as a look at a training method.
+      </p>
+      <p>
+        The analyses rely on public sources: official race files, OpenStreetMap, scientific and government reports,
+        race reports. Each article names its sources and says what could not be checked.
+      </p>
+      <h2>Status</h2>
+      <p>
+        This is a working version of the site. The name is a working title, and the site is kept out of search engines
+        until it goes public.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-title {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+  }
+</style>
